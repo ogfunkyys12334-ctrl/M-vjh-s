@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. Core - Interface Control Terminal</title>
+    <!-- Tailwind CSS for high-tech responsive layout styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for cybernetic elements -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+
+        :root {
+            --bg-obsidian: #02050e;
+            --bg-panel: #070d1a;
+            --bg-panel-hover: #0e172e;
+            --border-glow: rgba(6, 182, 212, 0.15);
+            --neon-cyan: #06b6d4;
+            --neon-blue: #3b82f6;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-obsidian);
+            color: #f3f4f6;
+            background-image: 
+                radial-gradient(circle at 50% -20%, rgba(30, 58, 138, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 0% 100%, rgba(6, 182, 212, 0.05) 0%, transparent 35%);
+        }
+
+        /* Custom scrollbar formatting representing a sleek terminal */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-obsidian); 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b; 
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-cyan); 
+            box-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        /* Standard custom animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        .arc-glow {
+            filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.6));
+        }
+
+        /* Markdown styling custom wrappers */
+        .chat-text-area p {
+            margin-bottom: 0.75rem;
+        }
+        .chat-text-area p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Immersive Voice Orb Styling */
+        .voice-orb-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-orb-back-glow {
+            position: absolute;
+            width: 130%;
+            height: 130%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.12) 0%, transparent 70%);
+            filter: blur(24px);
+            animation: breathGlow 4s infinite ease-in-out;
+        }
+
+        @keyframes breathGlow {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.12); opacity: 0.8; }
+        }
+
+        /* Smooth UI sidebar transition classes */
+        .sidebar-transition {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .typing-indicator .dot {
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator .dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator .dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0.3); opacity: 0.4; }
+            40% { transform: scale(1.1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex overflow-hidden">
+
+    <!-- COLLAPSIBLE LEFT SIDEBAR -->
+    <aside id="sidebar" class="sidebar-transition fixed md:relative z-40 flex flex-col w-[280px] h-full bg-[#070d1a] border-r border-blue-950/40 text-slate-300 -translate-x-full md:translate-x-0">
+        <!-- Sidebar Header -->
+        <div class="p-4 border-b border-blue-950/40 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-6 h-6 rounded-full bg-cyan-950 flex items-center justify-center border border-cyan-500/30">
+                    <i class="fa-solid fa-shield-halved text-cyan-400 text-xs"></i>
+                </div>
+                <span class="font-bold tracking-widest text-xs text-cyan-400 uppercase font-mono" style="font-family: 'Orbitron', sans-serif;">SURYAVANSHI CORE SYSTEM</span>
+            </div>
+            <!-- Close button for mobile views -->
+            <button id="closeSidebarBtn" class="md:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900 transition-colors">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Sidebar Actions Section -->
+        <div class="p-3.5">
+            <button id="newChatBtn" class="w-full h-11 px-4 rounded-xl border border-blue-900/40 hover:border-cyan-500/50 bg-slate-950/50 hover:bg-slate-900 text-cyan-400 hover:text-white text-xs font-mono font-bold tracking-wider flex items-center justify-between transition-all group">
+                <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-plus group-hover:rotate-90 transition-transform"></i>
+                    NEW CONVERSATION
+                </span>
+                <span class="text-[9px] bg-cyan-950 px-1.5 py-0.5 rounded text-cyan-400 border border-cyan-500/20">CTRL + N</span>
+            </button>
+        </div>
+
+        <!-- Tactical Analysis Activation Module -->
+        <div class="px-3.5 pb-2">
+            <button id="openTacticalDeckBtn" class="w-full h-11 px-4 rounded-xl border border-cyan-950 bg-cyan-950/30 hover:bg-cyan-950/60 border-cyan-500/30 hover:border-cyan-400 text-cyan-400 hover:text-white text-xs font-mono font-bold tracking-wider flex items-center gap-2.5 transition-all shadow-lg shadow-cyan-950/20">
+                <i class="fa-solid fa-shield-halved animate-pulse"></i>
+                TACTICAL STRATEGY DECK
+            </button>
+        </div>
+
+        <!-- Sidebar Chat History Log -->
+        <div class="flex-grow overflow-y-auto px-2 space-y-1" id="sidebarChatHistory">
+            <div class="px-3 py-2 text-[10px] font-mono tracking-widest text-slate-500 uppercase font-bold">ACTIVE TIMELINE LOGS</div>
+            <div id="emptyLogsNotice" class="px-3 py-4 text-xs font-mono text-slate-500 italic text-center">
+                Terminal buffers empty.
+            </div>
+        </div>
+
+        <!-- Sidebar Footer Protocol Config Panel -->
+        <div class="p-3.5 border-t border-blue-950/40 space-y-2 bg-[#050913]">
+            <!-- Google Search Grounding Trigger -->
+            <button id="sidebarGroundingBtn" class="w-full p-2.5 rounded-xl border border-slate-900/60 text-slate-400 hover:text-cyan-400 bg-slate-950/40 hover:bg-slate-950 hover:border-cyan-500/30 flex items-center justify-between transition-all font-mono text-xs">
+                <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-satellite-dish"></i>
+                    <span>SATELLITE INTEL</span>
+                </span>
+                <span id="sidebarGroundingBadge" class="w-2.5 h-2.5 rounded-full bg-slate-600 border border-slate-500"></span>
+            </button>
+
+            <!-- Settings Trigger -->
+            <button id="sidebarSettingsBtn" class="w-full p-2.5 rounded-xl border border-slate-900/60 text-slate-400 hover:text-white bg-slate-950/40 hover:bg-slate-950 hover:border-slate-800 flex items-center gap-2.5 transition-all font-mono text-xs">
+                <i class="fa-solid fa-sliders"></i>
+                <span>MATRIX PROTOCOLS</span>
+            </button>
+
+            <!-- Memory Cleanup Trigger -->
+            <button id="sidebarClearBtn" class="w-full p-2.5 rounded-xl border border-slate-900/60 text-slate-400 hover:text-rose-400 bg-slate-950/40 hover:bg-slate-950 hover:border-rose-950/40 flex items-center gap-2.5 transition-all font-mono text-xs">
+                <i class="fa-solid fa-circle-minus"></i>
+                <span>CLEAR CORE STORAGE</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CHAT CONSOLE AREA -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden relative">
+
+        <!-- MOBILE & TOP CONTROL HEADER -->
+        <header class="h-14 px-4 bg-slate-950/90 border-b border-blue-950/30 flex items-center justify-between z-30 backdrop-blur-md">
+            <!-- Sidebar Drawer Trigger & App Logo -->
+            <div class="flex items-center gap-3">
+                <button id="toggleSidebarBtn" class="p-2 text-slate-400 hover:text-white hover:bg-slate-900 rounded-xl transition-colors">
+                    <i class="fa-solid fa-bars-staggered text-sm"></i>
+                </button>
+                
+                <!-- Animated Arc Reactor Logo in Header -->
+                <div class="flex items-center gap-3" id="reactorCoreTrigger">
+                    <div class="relative w-8 h-8 flex items-center justify-center cursor-pointer" id="headerReactor">
+                        <canvas id="coreCanvas" class="absolute w-full h-full arc-glow" width="80" height="80"></canvas>
+                    </div>
+                    <div>
+                        <h1 class="text-sm font-black tracking-widest text-cyan-400 leading-none uppercase" style="font-family: 'Orbitron', sans-serif;">J.A.R.V.I.S.</h1>
+                        <span class="text-[9px] text-blue-500 font-mono tracking-widest font-bold leading-none uppercase">Core Terminal V4</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contextual State Utilities -->
+            <div class="flex items-center gap-2.5">
+                <!-- Advanced Immersive Voice Mode Launcher -->
+                <button id="startVoiceSessionBtn" class="h-9 px-3.5 rounded-xl bg-gradient-to-r from-cyan-950/60 to-blue-950/60 border border-cyan-500/30 text-cyan-400 hover:text-white hover:border-cyan-400 hover:shadow-[0_0_12px_rgba(6,182,212,0.2)] transition-all flex items-center gap-2 text-[10px] font-black font-mono tracking-wider">
+                    <i class="fa-solid fa-microphone-lines animate-pulse text-xs"></i>
+                    <span>VOICE MODE</span>
+                </button>
+
+                <!-- Audio Output Playback Mute Trigger -->
+                <button id="voiceToggleBtn" class="w-9 h-9 rounded-xl bg-slate-900/80 border border-slate-800 text-cyan-400 hover:text-cyan-300 hover:bg-slate-800 transition-all flex items-center justify-center text-xs" title="Toggle vocal feedback synthesis">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- CHAT CONSOLE LOG STREAM -->
+        <div id="chatScrollArea" class="flex-grow overflow-y-auto px-4 md:px-8 py-6 flex flex-col items-center">
+            
+            <!-- CHATGPT-STYLE EMPTY WELCOME SCREEN -->
+            <div id="emptyScreenState" class="w-full max-w-2xl flex-grow flex flex-col justify-center items-center py-12 space-y-8">
+                <!-- Central Core Icon -->
+                <div class="w-16 h-16 rounded-full bg-slate-950 flex items-center justify-center border border-cyan-500/20 arc-glow animate-pulse">
+                    <i class="fa-solid fa-shield-halved text-cyan-400 text-2xl"></i>
+                </div>
+                
+                <div class="text-center space-y-2">
+                    <h2 class="text-xl md:text-2xl font-bold tracking-wide text-slate-100 uppercase" style="font-family: 'Orbitron', sans-serif;">SYSTEMS ARMED, BOSS.</h2>
+                    <p class="text-xs text-slate-500 font-mono tracking-widest uppercase">The Suryavanshi Threat Intel & OSINT grids are at your disposal.</p>
+                </div>
+
+                <!-- Suggested Prompt Starter Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 w-full">
+                    <!-- Card 1 (OSINT Special) -->
+                    <button onclick="applyStarterCard('Run a deep OSINT intelligence trace on cybercrime alias [Insert Alias] across dark web forums, leaks, and public socials. Activate Satellite Intel first!')" class="p-4 rounded-2xl bg-[#070d1a]/50 hover:bg-[#0e172e] border border-cyan-950 hover:border-cyan-500/30 text-left transition-all duration-200 group relative overflow-hidden">
+                        <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity text-cyan-400 text-xs">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </div>
+                        <h4 class="font-mono text-[10px] text-cyan-400 uppercase font-bold tracking-widest mb-1"><i class="fa-solid fa-mask mr-1"></i> CYBER OSINT TARGET TRACKER</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed font-sans">Trace digital footprints, leaked databases, and profiles of a cybercriminal.</p>
+                    </button>
+                    <!-- Card 2 -->
+                    <button onclick="applyStarterCard('Perform standard internet research for the latest SpaceX satellite launches.')" class="p-4 rounded-2xl bg-[#070d1a]/50 hover:bg-[#0e172e] border border-blue-950/40 hover:border-cyan-500/30 text-left transition-all duration-200 group relative overflow-hidden">
+                        <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity text-cyan-400 text-xs">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </div>
+                        <h4 class="font-mono text-[10px] text-emerald-400 uppercase font-bold tracking-widest mb-1">GLOBAL GROUNDING RESEARCH</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed font-sans">Search the web for details on the latest SpaceX rocket flights.</p>
+                    </button>
+                    <!-- Card 3 -->
+                    <button onclick="applyStarterCard('Draw an image of a cybernetic armor suit blueprint')" class="p-4 rounded-2xl bg-[#070d1a]/50 hover:bg-[#0e172e] border border-blue-950/40 hover:border-cyan-500/30 text-left transition-all duration-200 group relative overflow-hidden">
+                        <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity text-cyan-400 text-xs">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </div>
+                        <h4 class="font-mono text-[10px] text-indigo-400 uppercase font-bold tracking-widest mb-1">GRAPHICAL BLUEPRINT ENGINE</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed font-sans">Synthesize an architectural blueprint of an armor suit.</p>
+                    </button>
+                    <!-- Card 4 -->
+                    <button onclick="triggerVoiceModeDirectly()" class="p-4 rounded-2xl bg-[#070d1a]/50 hover:bg-[#0e172e] border border-blue-950/40 hover:border-cyan-500/30 text-left transition-all duration-200 group relative overflow-hidden">
+                        <div class="absolute right-3 top-3 opacity-0 group-hover:opacity-100 transition-opacity text-cyan-400 text-xs">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </div>
+                        <h4 class="font-mono text-[10px] text-rose-400 uppercase font-bold tracking-widest mb-1">ACOUSTIC SUB-SYSTEM</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed font-sans">Activate ChatGPT-style immersive live Voice Mode session.</p>
+                    </button>
+                </div>
+            </div>
+
+            <!-- CHAT LOG CONTAINER -->
+            <div id="chatMessageFlow" class="hidden w-full max-w-2xl flex flex-col gap-6"></div>
+        </div>
+
+        <!-- IMAGE CAPTURED SCANNER PREVIEW DRAWER -->
+        <div id="imagePreviewDrawer" class="hidden w-full max-w-2xl mx-auto px-4 md:px-0">
+            <div class="bg-slate-950 border border-slate-900 rounded-2xl p-3 flex items-center gap-3 mb-2 shadow-2xl">
+                <div class="relative w-14 h-14 rounded-lg border border-cyan-500/30 overflow-hidden bg-slate-900 flex items-center justify-center shrink-0">
+                    <img id="attachedImagePreview" class="w-full h-full object-cover" src="" alt="Scanner Resource View">
+                    <button id="removeImageBtn" class="absolute top-1 right-1 bg-rose-600 text-white w-4.5 h-4.5 rounded-full flex items-center justify-center text-[10px] hover:bg-rose-500 transition-colors">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <div class="text-xs flex-grow">
+                    <p class="text-cyan-400 font-mono font-bold uppercase tracking-wider text-[10px]" id="attachedImageName">Visual Target Engaged</p>
+                    <p class="text-slate-500 font-mono text-[9px] mt-0.5">Linked for standard Multimodal Scanning.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM SURYAVANSHI TERMINAL INPUT PROTOCOL -->
+        <div class="p-4 md:p-6 w-full max-w-3xl mx-auto flex flex-col gap-2 z-20">
+            <div class="relative bg-[#070d1a] border border-blue-950/40 rounded-3xl py-1.5 pl-3 pr-2 flex items-center gap-2 hover:border-cyan-500/20 focus-within:border-cyan-500/40 transition-all duration-300 shadow-2xl">
+                <!-- Add Image Attachment Trigger -->
+                <button id="attachBtn" class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-cyan-400 transition-colors rounded-2xl hover:bg-slate-950/50 shrink-0" title="Load Multimodal Graphic Stream">
+                    <i class="fa-solid fa-image-portrait text-base"></i>
+                </button>
+                <input type="file" id="imageInput" class="hidden" accept="image/*">
+
+                <!-- Microphone STT Capture Button -->
+                <button id="micBtn" class="w-10 h-10 flex items-center justify-center text-slate-400 hover:text-cyan-400 transition-colors rounded-2xl hover:bg-slate-950/50 shrink-0" title="Enable speech-to-text intercept">
+                    <i class="fa-solid fa-microphone text-base"></i>
+                </button>
+
+                <!-- Input Field -->
+                <textarea id="userInput" rows="1" class="flex-grow bg-transparent text-slate-100 text-sm py-3.5 focus:outline-none placeholder-slate-500 resize-none max-h-48 overflow-y-auto" placeholder="Enter voice protocol command..." oninput="this.style.height = '';this.style.height = this.scrollHeight + 'px'"></textarea>
+
+                <!-- Send Instruction Button -->
+                <button id="sendBtn" class="w-10 h-10 flex items-center justify-center bg-cyan-950 text-cyan-400 hover:bg-cyan-900 hover:text-white rounded-2xl transition-all shrink-0 shadow-lg" title="Transmit Directive">
+                    <i class="fa-solid fa-chevron-right text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Dashboard Subtext Note -->
+            <p class="text-[9px] font-mono tracking-widest text-slate-600 text-center uppercase">
+                J.A.R.V.I.S. Active Mainframe Node under direct authorization of Commander Pratham Suryavanshi.
+            </p>
+        </div>
+    </main>
+
+    <!-- SECURE MATRIX SETTINGS MODAL overlay -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/85 hidden items-center justify-center z-50 backdrop-blur-md opacity-0 transition-opacity duration-300">
+        <div class="bg-[#070d1a] border border-cyan-950/50 p-6 rounded-3xl w-[480px] max-w-[95%] shadow-2xl transform scale-95 transition-transform duration-300">
+            <h2 class="text-base font-bold mb-4 text-cyan-400 flex items-cente
